@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import heroImage from "@/assets/hero-gym.jpg";
+import heroImage from "@/assets/gym-interior-1.jpg";
 
 const Hero = () => {
   return (
@@ -15,7 +15,7 @@ const Hero = () => {
           backgroundAttachment: "fixed",
         }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/80 via-primary/60 to-background/90"></div>
       </div>
 
       {/* Content */}

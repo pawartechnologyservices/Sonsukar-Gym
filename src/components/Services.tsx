@@ -1,7 +1,7 @@
 import { Dumbbell, Heart, Users, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import groupClassImage from "@/assets/group-class.jpg";
-import cardioImage from "@/assets/cardio.jpg";
+import gymInterior from "@/assets/gym-interior-2.jpg";
+import cardioImage from "@/assets/gym-cardio.jpg";
 
 const Services = () => {
   const services = [
@@ -21,7 +21,7 @@ const Services = () => {
       icon: Users,
       title: "Group Classes",
       description: "High-energy classes including yoga, spin, HIIT, and more",
-      image: groupClassImage,
+      image: gymInterior,
     },
     {
       icon: Clock,

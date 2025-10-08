@@ -1,5 +1,5 @@
 import { CheckCircle, Award, Users, Target } from "lucide-react";
-import equipmentImage from "@/assets/equipment.jpg";
+import equipmentImage from "@/assets/gym-interior-1.jpg";
 
 const About = () => {
   const features = [
@@ -37,10 +37,10 @@ const About = () => {
           {/* Content */}
           <div className="animate-fade-in">
             <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              About <span className="text-primary">FitElite</span>
+              About <span className="text-primary">Sonsurkar Fitness</span>
             </h2>
             <p className="text-lg text-muted-foreground mb-6">
-              Since 2010, FitElite has been transforming lives through fitness.
+              Sonsurkar Fitness Forever has been transforming lives through fitness.
               We're not just a gym – we're a community dedicated to helping you
               achieve your health and wellness goals.
             </p>
