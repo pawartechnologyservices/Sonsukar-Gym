@@ -9,41 +9,41 @@ All colors MUST be HSL.
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 217 33% 17%;
+    --foreground: 230 80% 25%;
 
     --card: 0 0% 100%;
-    --card-foreground: 217 33% 17%;
+    --card-foreground: 230 80% 25%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 217 33% 17%;
+    --popover-foreground: 230 80% 25%;
 
-    --primary: 210 100% 50%;
+    --primary: 230 80% 60%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 217 33% 17%;
+    --secondary: 230 30% 96%;
+    --secondary-foreground: 230 80% 25%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 230 30% 96%;
+    --muted-foreground: 230 20% 50%;
 
-    --accent: 210 100% 50%;
+    --accent: 230 80% 60%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 210 100% 50%;
+    --border: 230 25% 90%;
+    --input: 230 25% 90%;
+    --ring: 230 80% 60%;
 
     --radius: 0.75rem;
     
-    /* Custom gym theme colors */
-    --primary-glow: 210 100% 60%;
-    --gradient-primary: linear-gradient(135deg, hsl(210, 100%, 50%), hsl(210, 100%, 35%));
-    --gradient-light: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(210, 40%, 98%));
-    --shadow-glow: 0 0 40px hsl(210 100% 50% / 0.3);
-    --shadow-intense: 0 20px 60px hsl(210 100% 50% / 0.4);
+    /* Custom gym theme colors - Blueberry Blue */
+    --primary-glow: 230 80% 70%;
+    --gradient-primary: linear-gradient(135deg, hsl(230, 80%, 60%), hsl(230, 80%, 45%));
+    --gradient-light: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(230, 30%, 98%));
+    --shadow-glow: 0 0 40px hsl(230 80% 60% / 0.3);
+    --shadow-intense: 0 20px 60px hsl(230 80% 60% / 0.4);
 
     --sidebar-background: 0 0% 98%;
 
@@ -63,33 +63,33 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 217 33% 17%;
+    --background: 230 80% 10%;
     --foreground: 0 0% 100%;
 
-    --card: 217 33% 20%;
+    --card: 230 80% 15%;
     --card-foreground: 0 0% 100%;
 
-    --popover: 217 33% 20%;
+    --popover: 230 80% 15%;
     --popover-foreground: 0 0% 100%;
 
-    --primary: 210 100% 50%;
+    --primary: 230 80% 60%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 217 33% 25%;
+    --secondary: 230 80% 20%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 217 33% 25%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 230 80% 20%;
+    --muted-foreground: 230 30% 70%;
 
-    --accent: 210 100% 50%;
+    --accent: 230 80% 60%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 217 33% 30%;
-    --input: 217 33% 30%;
-    --ring: 210 100% 50%;
+    --border: 230 80% 25%;
+    --input: 230 80% 25%;
+    --ring: 230 80% 60%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import heroImage from "@/assets/gym-interior-1.jpg";
+import heroImage from "@/assets/hero-gym.jpg";
 
 const Hero = () => {
   return (
