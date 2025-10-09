@@ -27,7 +27,7 @@ const Header = () => {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? "glass py-4" : "bg-transparent py-6"
+        isScrolled ? "-translate-y-full opacity-0" : "translate-y-0 opacity-100 bg-transparent py-6"
       }`}
     >
       <div className="container mx-auto px-4">
@@ -37,7 +37,7 @@ const Header = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
             {navItems.map((item) => (
               <a
                 key={item.label}
@@ -47,10 +47,11 @@ const Header = () => {
                 {item.label}
               </a>
             ))}
-            <Button className="bg-primary hover:bg-primary/90 animate-pulse-glow">
-              Join Now
-            </Button>
           </nav>
+          
+          <Button className="hidden md:block">
+            Join Now
+          </Button>
 
           {/* Mobile Menu Button */}
           <button
@@ -74,7 +75,7 @@ const Header = () => {
                 {item.label}
               </a>
             ))}
-            <Button className="bg-primary hover:bg-primary/90 w-full">
+            <Button className="w-full">
               Join Now
             </Button>
           </nav>

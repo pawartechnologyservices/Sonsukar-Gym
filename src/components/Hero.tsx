@@ -20,23 +20,23 @@ const Hero = () => {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 container mx-auto px-4 text-center animate-fade-in">
-        <div className="flex justify-center mb-8">
+      <div className="relative z-10 container mx-auto px-4 text-center animate-fade-in flex flex-col" style={{ gap: '10%' }}>
+        <div className="flex justify-center">
           <img src={logo} alt="Sonsurkar Fitness" className="h-32 md:h-48 lg:h-56" />
         </div>
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 text-white">
+        <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white">
           TRANSFORM YOUR
           <br />
           <span className="text-primary">BODY & MIND</span>
         </h1>
-        <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+        <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
           Join the elite fitness community and unlock your true potential with
           world-class trainers and equipment
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <Button
             size="lg"
-            className="bg-primary hover:bg-primary/90 text-lg px-8 py-6 animate-pulse-glow"
+            className="text-lg px-8 py-6"
           >
             Start Free Trial
             <ArrowRight className="ml-2" />
@@ -51,7 +51,7 @@ const Hero = () => {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-8 mt-20 max-w-3xl mx-auto">
+        <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto">
           <div className="text-center animate-scale-in">
             <div className="text-4xl md:text-5xl font-bold text-primary mb-2">
               5000+
@@ -70,13 +70,6 @@ const Hero = () => {
             </div>
             <div className="text-muted-foreground">Access</div>
           </div>
-        </div>
-      </div>
-
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <div className="w-6 h-10 border-2 border-primary rounded-full flex justify-center">
-          <div className="w-1 h-3 bg-primary rounded-full mt-2 animate-pulse"></div>
         </div>
       </div>
     </section>
