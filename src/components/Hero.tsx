@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import heroImage from "@/assets/hero-gym.jpg";
+import logo from "@/assets/logo.png";
 
 const Hero = () => {
   return (
@@ -20,7 +21,10 @@ const Hero = () => {
 
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 text-center animate-fade-in">
-        <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold mb-6 glow-text">
+        <div className="flex justify-center mb-8">
+          <img src={logo} alt="Sonsurkar Fitness" className="h-32 md:h-48 lg:h-56" />
+        </div>
+        <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 text-white">
           TRANSFORM YOUR
           <br />
           <span className="text-primary">BODY & MIND</span>
