@@ -115,10 +115,10 @@ export default {
         },
         "pulse-glow": {
           "0%, 100%": {
-            boxShadow: "0 0 20px hsl(0 84% 60% / 0.3)"
+            boxShadow: "0 0 20px hsl(210 100% 55% / 0.4)"
           },
           "50%": {
-            boxShadow: "0 0 40px hsl(0 84% 60% / 0.6)"
+            boxShadow: "0 0 40px hsl(210 100% 55% / 0.7)"
           }
         },
       },
