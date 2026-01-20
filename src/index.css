@@ -40,10 +40,10 @@ All colors MUST be HSL.
     
     /* Custom gym theme colors */
     --primary-glow: 210 100% 65%;
-    --gradient-primary: linear-gradient(135deg, hsl(210, 100%, 55%), hsl(210, 100%, 45%));
+    --gradient-primary: linear-gradient(135deg, hsl(201, 81%, 55%), hsl(195, 94%, 51%));
     --gradient-dark: linear-gradient(180deg, hsl(0, 0%, 0%), hsl(0, 0%, 5%));
     --shadow-glow: 0 0 40px hsl(210 100% 55% / 0.4);
-    --shadow-intense: 0 20px 60px hsl(210 100% 55% / 0.5);
+    --shadow-intense: 0 20px 60px hsla(200, 79%, 55%, 0.5);
 
     --sidebar-background: 0 0% 98%;
 
@@ -63,7 +63,7 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 0 0% 0%;
+    --background: 0 0% 100%;
     --foreground: 0 0% 100%;
 
     --card: 0 0% 7%;
@@ -125,5 +125,59 @@ All colors MUST be HSL.
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  html{
+    scroll-behaviour: smooth;
+  }
+
+  .angled-section {
+  position: relative;
+  background: #0a0a0a; /* your blue color */
+  color: white;
+  padding: 120px 20px;
+  overflow: hidden;
+}
+
+
+/* --- Bottom left angled white overlay --- */
+.angled-section::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0; /* start from bottom right */
+  width: 100%;
+  height: 40px; /* controls size of bottom slant */
+  background: hsl(190, 83%, 54%);
+  transform-origin: bottom right; /* pivot from bottom right */
+  transform: skewY(-2deg); /* negative to angle from right */
+  z-index: 1;
+}
+
+
+/* Content above both slants */
+.angled-section .content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+}
+.gallery {
+  padding-top: 25%;
+  padding-bottom: 25%;
+}
+
+/* Reduce padding for mobile view */
+@media (max-width: 640px) {
+  .gallery {
+    padding: 2px;
+    margin: 4px
+  }
+}
+
+/* Optional: Tablet adjustments */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .gallery {
+    padding-top: 15%;
+    padding-bottom: 15%;
   }
 }
