@@ -1,4 +1,4 @@
-import { Dumbbell, Heart, Users, Clock } from "lucide-react";
+import { Dumbbell, Heart, Users, Clock, LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useFirebaseServices, FirebaseService } from "@/hooks/useFirebaseServices";
 import { useState } from "react";
@@ -6,7 +6,7 @@ import ServiceModal from "./ServiceModal";
 import groupClassImage from "@/assets/group-class.jpg";
 import cardioImage from "@/assets/cardio.jpg";
 
-const iconMap: Record<string, React.ComponentType<{ className?: string; size?: number }>> = {
+const iconMap: Record<string, LucideIcon> = {
   'strength-training': Dumbbell,
   'cardio-zone': Heart,
   'group-classes': Users,
