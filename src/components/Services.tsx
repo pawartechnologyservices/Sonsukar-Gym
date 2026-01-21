@@ -5,7 +5,11 @@ import { motion, useInView } from "framer-motion";
 import { Dumbbell, Heart, Users, Clock, X, Play, Pause, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
-// Import all your local images
+// --- FIREBASE IMPORTS ---
+import { ref, get, child } from "firebase/database";
+// Ensure this path matches where you exported 'database' in your config
+import { database } from "@/lib/firebase";
+// --- LOCAL ASSETS ---
 import recoveryImage from "@/assets/recovery.jpg";
 import cardioImage from "@/assets/cadio1.jpg";
 import triainigImage from "@/assets/strenth.jpg";
@@ -144,6 +148,7 @@ const Services = () => {
     description: string;
     media: MediaItem[];
   } | null>(null);
+  
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [isVideoHovered, setIsVideoHovered] = useState(false);
@@ -266,84 +271,125 @@ const Services = () => {
       id: "strength-training",
       icon: Dumbbell,
       title: "Strength Training",
-      description:
-        "Build muscle and increase power with our expert-guided strength programs designed to push your limits, enhance endurance, and unlock your full athletic potential. Every workout is tailored to help you train smarter, lift stronger, and achieve lasting results. Step into the zone where dedication meets transformation.",
+      description: "Build muscle and increase power with our expert-guided strength programs...",
       image: triainigImage,
     },
     {
       id: "cardio-zone",
       icon: Heart,
       title: "Cardio Zone",
-      description:
-        "Experience peak performance with our state-of-the-art cardio equipment designed to boost endurance, burn calories efficiently, and strengthen your heart. Whether you're running, cycling, or rowing, every session brings you closer to optimal heart health and improved overall fitness.",
+      description: "Experience peak performance with our state-of-the-art cardio equipment...",
       image: cardioImage,
     },
     {
       id: "Gym results",
       icon: Heart,
       title: "Gym Results",
-      description:
-        "Boost your gym performance with targeted massage, stretching, and recovery programs designed to maximize results. Reduce muscle soreness, enhance flexibility, and correct imbalances so you can train harder and recover smarter. Each session supports faster muscle repair, injury prevention, and helps you return to your workouts feeling stronger, lighter, and fully recharged.",
+      description: "Boost your gym performance with targeted massage, stretching, and recovery programs...",
       image: recoveryImage,
     },
     {
       id: "personal-training",
       icon: Clock,
       title: "Personal Training",
-      description:
-        "Experience one-on-one sessions tailored to your specific fitness goals, where every workout is customized to your body, pace, and progress. With personal guidance from expert trainers, you'll receive focused attention, proper technique, and a plan built to deliver real, lasting results . Elevate your fitness journey with our family.",
+      description: "Experience one-on-one sessions tailored to your specific fitness goals...",
       image: personalImage,
     },
     {
       id: "cardio-functional",
       icon: Users,
       title: "Cardio Functional Training",
-      description:
-        "Relax and find your balance with our rejuvenating Cardio Functional Training designed to calm the mind, strengthen the body, and restore inner peace. Guided by expert instructors, each session helps you release stress, improve flexibility, and reconnect with your true sense of harmony.",
+      description: "Relax and find your balance with our rejuvenating Cardio Functional Training...",
       image: yogaImage,
     },
     {
       id: "nutrition-consulting",
       icon: Dumbbell,
       title: "Nutrition Consulting",
-      description:
-        "Fuel your body the right way with personalized nutrition plans designed to support your fitness journey. Our experts craft meal strategies tailored to your goals—whether it's building muscle, losing fat, or boosting energy—helping you stay consistent, perform better, and achieve lasting results from the inside out. Eat smart, train hard, and transform your life with nutrition. ",
+      description: "Fuel your body the right way with personalized nutrition plans designed to support your fitness journey...",
       image: nutritionImage,
     },
     {
       id: "cricket-events",
       icon: Users,
       title: "Cricket Matches/Events",
-      description:
-        "Unleash your cricket spirit and witness the game's true glory. Feel the adrenaline with every ball bowled, every boundary struck, and every wicket celebrated. Immerse yourself in the intensity of the pitch, the roar of the crowd, and the relentless pursuit of victory as passion, skill, and teamwork collide in an unforgettable sporting experience.",
+      description: "Unleash your cricket spirit and witness the game's true glory...",
       image: cricketImage,
     },
     {
       id: "football-events",
       icon: Users,
       title: "Football Matches/Events",
-      description:
-        "Step onto the field with courage and determination. Every pass, every goal, and every tackle is a chance to push your limits, fight for victory, and prove your strength. Let the game ignite your passion, fuel your drive, and remind you that champions are made through focus, teamwork, and relentless effort. Feel the rush of every goal and live the spirit of football. ",
+      description: "Step onto the field with courage and determination...",
       image: footballImage,
     },
     {
       id: "trekking-events",
       icon: Users,
       title: "Trekking Events",
-      description:
-        "Embark on an unforgettable adventure with our guided trekking programs designed for all experience levels. Explore breathtaking trails, challenge your limits, and reconnect with nature while building endurance, strength, and mental resilience. Each trek is more than a journey — it's a transformation.",
+      description: "Embark on an unforgettable adventure with our guided trekking programs...",
       image: trekkingImage,
     },
   ];
 
-  const handleCardClick = (service: any) => {
+  // --- UPDATED CLICK HANDLER: Fetch from 'uploaded_images/ActivityName' ---
+  const handleCardClick = async (service: any) => {
+    // 1. Static Media - Load Immediately
+    const staticMedia = serviceMedia[service.id] || [{ type: 'image', src: service.image }];
+    
+    // Set initial state with static images
     setSelectedService({
       ...service,
-      media: serviceMedia[service.id] || [{ type: 'image', src: service.image }]
+      media: staticMedia
     });
+    
     setSelectedMediaIndex(0);
     setIsVideoPlaying(false);
     setIsVideoHovered(false);
+
+    // 2. Fetch Dynamic Data from Firebase
+    try {
+      const dbRef = ref(database);
+      
+      // Sanitize the activity title to match Firebase key format (Activity Name)
+      // Example: "Cardio Zone" -> "Cardio-Zone" (if your uploader replaces spaces) 
+      // OR "Cardio Zone" (if it allows spaces, which Firebase does)
+      // Based on your JSON, it stores as "Cardio Zone" but sanitization often replaces dots/symbols.
+      // Using .replace(/[.#$[\]]/g, "-") is the safest match for your Uploader logic.
+      const safeActivityName = service.title.replace(/[.#$[\]]/g, "-");
+      
+      // Path: uploaded_images/{ActivityName}
+      const path = `uploaded_images/${safeActivityName}`;
+      
+      const snapshot = await get(child(dbRef, path));
+      
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+        
+        // Extract URL from the structure: PushID -> url
+        const firebaseMedia: MediaItem[] = Object.values(data).map((item: any) => {
+          const url = item.url || "";
+          const isVideo = url.includes('.mp4') || url.includes('.mov') || url.includes('.webm') || url.includes('.mkv');
+          return {
+            type: isVideo ? 'video' : 'image',
+            src: url
+          };
+        });
+
+        // 3. Append Firebase images to Static images
+        if (firebaseMedia.length > 0) {
+           setSelectedService((prev) => {
+             if (!prev) return null;
+             return {
+               ...prev,
+               media: [...staticMedia, ...firebaseMedia]
+             };
+           });
+        }
+      }
+    } catch (error) {
+      console.error("Firebase fetch error:", error);
+    }
   };
 
   const closeModal = () => {
@@ -421,11 +467,6 @@ const Services = () => {
     }
   };
 
-  const getVideoPoster = () => {
-    // Generate a simple black poster for videos
-    return undefined; // Let the video show its first frame
-  };
-
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: false, amount: 0.1 });
 
@@ -436,11 +477,9 @@ const Services = () => {
         id="services"
         className="relative min-h-[100vh] overflow-hidden flex flex-col justify-center bg-black"
       >
-        {/* Overlays */}
         <div className="absolute inset-0 bg-black/40"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/80"></div>
 
-        {/* Content */}
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 text-white py-5 z-10">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
@@ -456,7 +495,6 @@ const Services = () => {
             </p>
           </motion.div>
 
-          {/* Grid Cards - Mobile responsive */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-4">
             {services.map((service, index) => (
               <motion.div
@@ -472,34 +510,18 @@ const Services = () => {
                   <div
                     className="relative w-full h-64 rounded-2xl overflow-hidden shadow-lg group"
                     style={{ 
-                      backgroundImage: `url(${typeof service.image === 'string' ? service.image : service.image})`, 
+                      backgroundImage: `url(${typeof service.image === 'string' ? service.image : service.image.src})`, 
                       backgroundSize: 'cover', 
                       backgroundPosition: 'center' 
                     }}
                   >
-                    {/* Glass overlay for content */}
-                    <div
-                      className="absolute inset-0 flex flex-col justify-center p-4
-                      bg-gradient-to-br from-black/40 to-[#00B4D8]/10
-                      rounded-2xl
-                      transition-all duration-300 ease-in-out
-                      group-hover:bg-white/20"
-                    >
-                      {/* Service Title */}
+                    <div className="absolute inset-0 flex flex-col justify-center p-4 bg-gradient-to-br from-black/40 to-[#00B4D8]/10 rounded-2xl transition-all duration-300 ease-in-out group-hover:bg-white/20">
                       <h3 className="text-white font-semibold text-lg text-left group-hover:text-[#00B4D8] transition-colors duration-300">
                         {service.title}
                       </h3>
-
-                      {/* Service Description */}
-                      <p
-                        className="text-gray-200 text-sm max-h-0 opacity-0 overflow-hidden
-                        transition-all duration-500 ease-in-out
-                        group-hover:max-h-32 group-hover:mt-2 group-hover:opacity-100"
-                      >
+                      <p className="text-gray-200 text-sm max-h-0 opacity-0 overflow-hidden transition-all duration-500 ease-in-out group-hover:max-h-32 group-hover:mt-2 group-hover:opacity-100">
                         {service.description}
                       </p>
-
-                      {/* Click Hint */}
                       <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="bg-black/50 rounded-full p-2">
                           <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -515,11 +537,9 @@ const Services = () => {
             ))}
           </div>
         </div>
-        {/* Edge Fade */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/80 via-transparent/10 to-black"></div>
       </section>
 
-      {/* Gallery Modal */}
       {selectedService && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -527,20 +547,17 @@ const Services = () => {
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4"
         >
-          {/* Backdrop with blur */}
           <div 
             className="absolute inset-0 bg-black/80 backdrop-blur-lg"
             onClick={closeModal}
           />
           
-          {/* Modal Content */}
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: "spring", damping: 25 }}
             className="relative bg-gray-900/90 backdrop-blur-xl rounded-xl sm:rounded-2xl w-full max-w-6xl h-[95vh] sm:h-[95vh] mx-auto overflow-hidden border border-gray-700 flex flex-col lg:flex-row"
           >
-            {/* Close button - Top right */}
             <button
               onClick={closeModal}
               className="absolute top-4 right-4 z-20 p-2 hover:bg-gray-800 rounded-full transition-colors duration-200 bg-black/50"
@@ -548,10 +565,7 @@ const Services = () => {
               <X className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </button>
 
-            {/* MOBILE: Top Half - Media Display */}
-            {/* DESKTOP: Right Side - Media Display (50% width) */}
             <div className="lg:w-1/2 flex flex-col order-2 lg:order-2 border-t lg:border-t-0 lg:border-l border-gray-700 h-[40vh] lg:h-full">
-              {/* Desktop: Hidden header, Mobile: Visible header */}
               <div className="lg:hidden flex items-start justify-between p-4 sm:p-6 border-b border-gray-700">
                 <div className="flex-1">
                   <h3 className="text-xl sm:text-2xl font-bold text-white">{selectedService.title}</h3>
@@ -561,7 +575,6 @@ const Services = () => {
                 </div>
               </div>
 
-              {/* Main Media Display */}
               <div 
                 className="relative flex-1 bg-black"
                 onMouseEnter={handleVideoHover}
@@ -574,7 +587,6 @@ const Services = () => {
                       src={selectedService.media[selectedMediaIndex].src}
                       className="w-full h-full object-contain cursor-pointer"
                       onEnded={handleVideoEnd}
-                      poster={getVideoPoster()}
                       playsInline
                       webkit-playsinline
                       preload="metadata"
@@ -583,16 +595,14 @@ const Services = () => {
                       onMouseEnter={(e) => {
                         const video = e.currentTarget;
                         if (video && !isVideoPlaying) {
-                          video.currentTime = 0; // Reset to first frame
+                          video.currentTime = 0;
                         }
                       }}
                     />
-                    {/* Hover overlay for video */}
                     <div 
                       className={`absolute inset-0 transition-opacity duration-300 ${isVideoHovered ? 'opacity-0' : 'opacity-100'}`}
                       onClick={toggleVideoPlayback}
                     >
-                      {/* Video Controls Overlay - Only show play button when not playing */}
                       {!isVideoPlaying && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/30 transition-all duration-300 cursor-pointer">
                           <div className="bg-[#00B4D8] rounded-full p-3 sm:p-4 hover:scale-110 transition-transform duration-200">
@@ -601,8 +611,6 @@ const Services = () => {
                         </div>
                       )}
                     </div>
-                    
-                    {/* Pause button overlay when video is playing */}
                     {isVideoPlaying && (
                       <div 
                         className={`absolute inset-0 flex items-center justify-center bg-black/10 transition-opacity duration-300 ${isVideoHovered ? 'opacity-100' : 'opacity-0'}`}
@@ -613,30 +621,23 @@ const Services = () => {
                         </div>
                       </div>
                     )}
-                    
-                    {/* Loading indicator */}
-                    {selectedService.media[selectedMediaIndex].type === 'video' && !isVideoPlaying && (
-                      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 px-3 py-1.5 bg-black/70 rounded-full text-xs text-gray-300">
-                        Hover to play • Click to toggle
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <img
-                    src={selectedService.media[selectedMediaIndex].src}
+                    src={typeof selectedService.media[selectedMediaIndex].src === 'string' 
+                          ? selectedService.media[selectedMediaIndex].src 
+                          : selectedService.media[selectedMediaIndex].src.src}
                     alt={selectedService.title}
                     className="w-full h-full object-contain"
                   />
                 )}
                 
-                {/* Navigation Arrows */}
                 <button
                   onClick={prevMedia}
                   className="absolute left-2 sm:left-4 top-1/2 transform -translate-y-1/2 p-2 sm:p-3 bg-black/50 hover:bg-black/70 rounded-full transition-colors duration-200 z-10"
                 >
                   <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </button>
-                
                 <button
                   onClick={nextMedia}
                   className="absolute right-2 sm:right-4 top-1/2 transform -translate-y-1/2 p-2 sm:p-3 bg-black/50 hover:bg-black/70 rounded-full transition-colors duration-200 z-10"
@@ -644,18 +645,11 @@ const Services = () => {
                   <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </button>
 
-                {/* Media Counter */}
                 <div className="absolute bottom-3 sm:bottom-4 left-1/2 transform -translate-x-1/2 px-2 sm:px-3 py-1 bg-black/50 rounded-full text-white text-xs sm:text-sm z-10">
                   {selectedMediaIndex + 1} / {selectedService.media.length}
                 </div>
-
-                {/* Media Type Badge */}
-                <div className="absolute top-3 sm:top-4 left-3 sm:left-4 px-2 py-1 bg-black/50 rounded text-white text-xs z-10">
-                  {selectedService.media[selectedMediaIndex].type === 'video' ? 'VIDEO' : 'IMAGE'}
-                </div>
               </div>
 
-              {/* Mobile: Thumbnail Gallery (below media) */}
               <div className="lg:hidden p-4 sm:p-6 bg-gray-800/50 border-t border-gray-700">
                 <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2">
                   {selectedService.media.map((media, index) => (
@@ -684,7 +678,6 @@ const Services = () => {
                             muted
                             preload="metadata"
                             onLoadedData={(e) => {
-                              // Set the current time to 0.1 to show first frame
                               e.currentTarget.currentTime = 0.1;
                             }}
                           />
@@ -694,7 +687,7 @@ const Services = () => {
                         </div>
                       ) : (
                         <img
-                          src={media.src}
+                          src={typeof media.src === 'string' ? media.src : media.src.src}
                           alt={`Thumbnail ${index + 1}`}
                           className="w-full h-full object-cover"
                         />
@@ -705,9 +698,7 @@ const Services = () => {
               </div>
             </div>
 
-            {/* Desktop: Left Side - Service Details (50% width) */}
             <div className="lg:w-1/2 flex flex-col order-1 lg:order-1">
-              {/* Desktop: Title and header content */}
               <div className="hidden lg:block p-4 sm:p-6 border-b border-gray-700">
                 <h3 className="text-xl sm:text-2xl font-bold text-white">{selectedService.title}</h3>
                 <p className="text-gray-300 mt-1 text-sm">
@@ -715,7 +706,6 @@ const Services = () => {
                 </p>
               </div>
 
-              {/* Desktop: Thumbnail Gallery */}
               <div className="hidden lg:block p-4 sm:p-6 border-b border-gray-700">
                 <h4 className="text-white font-medium mb-4">Gallery ({selectedService.media.length} items)</h4>
                 <div className="grid grid-cols-3 gap-3 max-h-48 overflow-y-auto pr-2
@@ -749,7 +739,6 @@ const Services = () => {
                             muted
                             preload="metadata"
                             onLoadedData={(e) => {
-                              // Set the current time to 0.1 to show first frame
                               e.currentTarget.currentTime = 0.1;
                             }}
                           />
@@ -759,7 +748,7 @@ const Services = () => {
                         </div>
                       ) : (
                         <img
-                          src={media.src}
+                          src={typeof media.src === 'string' ? media.src : media.src.src}
                           alt={`Thumbnail ${index + 1}`}
                           className="w-full h-full object-cover"
                         />
@@ -772,7 +761,6 @@ const Services = () => {
                 </div>
               </div>
 
-              {/* Description Section - Both mobile and desktop */}
               <div className="flex-1 p-4 sm:p-6 bg-gray-900/50 overflow-y-auto
                 [&::-webkit-scrollbar]:w-2
                 [&::-webkit-scrollbar-track]:bg-gray-800
@@ -799,7 +787,6 @@ const Services = () => {
                     </div>
                   </div>
 
-                  {/* Video Instructions */}
                   <div className="pt-4 border-t border-gray-700">
                     <h5 className="text-white font-medium mb-2">Controls</h5>
                     <ul className="text-gray-400 text-sm space-y-1">

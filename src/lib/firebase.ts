@@ -1,7 +1,8 @@
-// lib/firebase/config.ts
-import { initializeApp } from 'firebase/app';
-import { getFirestore, Firestore } from 'firebase/firestore';
-import { getStorage, FirebaseStorage } from 'firebase/storage';
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+import { getDatabase } from "firebase/database";
+import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: "AIzaSyABBn0KIkZuuzmOhe1bQxFt3eHI5RRE8X8",
@@ -13,41 +14,14 @@ const firebaseConfig = {
   measurementId: "G-E9MHSEQH1S"
 };
 
-const app = initializeApp(firebaseConfig);
 
-// Initialize services
-export const db = getFirestore(app);
-export const storage = getStorage(app);
+// Initialize Firebase (Singleton pattern to prevent re-initialization errors)
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// Firebase collections
-export const COLLECTIONS = {
-  ACTIVITIES: 'activities',
-  ACTIVITY_IMAGES: 'activity_images',
-  ACTIVITY_VIDEOS: 'activity_videos'
-} as const;
+// EXPORT ALL SERVICES REQUIRED BY YOUR APP
+export const auth = getAuth(app);           // Fixes AuthContext error
+export const db = getFirestore(app);        // Fixes firestore.ts 'db' error
+export const storage = getStorage(app);     // Fixes firestore.ts 'storage' error
+export const database = getDatabase(app);   // Fixes ImageUploader error
 
-// Types
-export interface Activity {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface MediaItem {
-  id: string;
-  activityId: string;
-  url: string;
-  type: 'image' | 'video';
-  filename: string;
-  size: number;
-  mimeType: string;
-  uploadedAt: string;
-  metadata?: {
-    width?: number;
-    height?: number;
-    duration?: number;
-  };
-}
+export default app;
